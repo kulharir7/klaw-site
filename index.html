@@ -1,382 +1,250 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Klaw â€” AI Gateway Desktop App</title>
-    <meta name="description" content="One-click AI gateway desktop app. Connect Claude, GPT, Gemini to Telegram, Discord, WhatsApp. Self-hosted, private, powerful.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ðŸ¦ž</text></svg>">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        :root {
-            --bg: #0a0a0f;
-            --surface: #12121a;
-            --border: #1e1e2e;
-            --text: #e4e4ef;
-            --text-dim: #8888a0;
-            --accent: #6366f1;
-            --accent-glow: rgba(99, 102, 241, 0.3);
-            --green: #22c55e;
-            --orange: #f59e0b;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-        
-        /* Hero */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 2rem;
-            position: relative;
-            background: radial-gradient(ellipse at 50% 0%, var(--accent-glow) 0%, transparent 60%);
-        }
-        
-        .logo { font-size: 4rem; margin-bottom: 1rem; }
-        
-        h1 {
-            font-size: clamp(2.5rem, 6vw, 4.5rem);
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, #fff 0%, #6366f1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        
-        .tagline {
-            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
-            color: var(--text-dim);
-            max-width: 600px;
-            margin-bottom: 2.5rem;
-        }
-        
-        .download-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            background: var(--accent);
-            color: #fff;
-            font-size: 1.2rem;
-            font-weight: 600;
-            padding: 1rem 2.5rem;
-            border-radius: 12px;
-            text-decoration: none;
-            transition: all 0.2s;
-            box-shadow: 0 4px 24px var(--accent-glow);
-        }
-        
-        .download-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 32px var(--accent-glow);
-        }
-        
-        .download-info {
-            margin-top: 1rem;
-            color: var(--text-dim);
-            font-size: 0.9rem;
-        }
-        
-        .download-info span { color: var(--green); }
-        
-        /* Stats bar */
-        .stats {
-            display: flex;
-            gap: 3rem;
-            margin-top: 3rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .stat {
-            text-align: center;
-        }
-        
-        .stat-num {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--accent);
-        }
-        
-        .stat-label {
-            font-size: 0.85rem;
-            color: var(--text-dim);
-        }
-        
-        /* Features */
-        .features {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 4rem 2rem;
-        }
-        
-        .features h2 {
-            text-align: center;
-            font-size: 2rem;
-            margin-bottom: 3rem;
-        }
-        
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-        }
-        
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 2rem;
-            transition: border-color 0.2s;
-        }
-        
-        .card:hover { border-color: var(--accent); }
-        
-        .card-icon { font-size: 2rem; margin-bottom: 0.75rem; }
-        
-        .card h3 {
-            font-size: 1.2rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .card p { color: var(--text-dim); font-size: 0.95rem; }
-        
-        /* How it works */
-        .how {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 4rem 2rem;
-        }
-        
-        .how h2 {
-            text-align: center;
-            font-size: 2rem;
-            margin-bottom: 3rem;
-        }
-        
-        .steps {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-        
-        .step {
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.5rem 2rem;
-        }
-        
-        .step-num {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--accent);
-            min-width: 2.5rem;
-        }
-        
-        .step-text h4 { margin-bottom: 0.25rem; }
-        .step-text p { color: var(--text-dim); font-size: 0.9rem; }
-        
-        /* Providers */
-        .providers {
-            text-align: center;
-            padding: 4rem 2rem;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        
-        .providers h2 { font-size: 2rem; margin-bottom: 1rem; }
-        .providers p { color: var(--text-dim); margin-bottom: 2rem; }
-        
-        .tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            justify-content: center;
-        }
-        
-        .tag {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 0.4rem 1rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            color: var(--text-dim);
-        }
-        
-        /* CTA */
-        .cta {
-            text-align: center;
-            padding: 6rem 2rem;
-            background: radial-gradient(ellipse at 50% 100%, var(--accent-glow) 0%, transparent 60%);
-        }
-        
-        .cta h2 { font-size: 2.5rem; margin-bottom: 1rem; }
-        .cta p { color: var(--text-dim); margin-bottom: 2rem; font-size: 1.1rem; }
-        
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 2rem;
-            color: var(--text-dim);
-            font-size: 0.85rem;
-            border-top: 1px solid var(--border);
-        }
-        
-        footer a { color: var(--accent); text-decoration: none; }
-        
-        @media (max-width: 600px) {
-            .stats { gap: 1.5rem; }
-            .step { flex-direction: column; text-align: center; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klaw &mdot; One-click AI Gateway for your desktop</title>
+<meta name="description" content="Connect Claude, GPT and Gemini to Telegram, Discord, WhatsApp — all self-hosted. Free and open source desktop app for Windows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#050507;--surface:#0a0a0f;--surface2:#111118;--border:#1a1a25;--text:#e8e8ed;--text2:#8a8a9a;--accent:#7c5cfc;--accent2:#c084fc;--glow:rgba(124,92,252,.35)}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* Animated bg */
+.hero-bg{position:absolute;inset:0;overflow:hidden;z-index:0}
+.hero-bg::before{content:'';position:absolute;width:800px;height:800px;top:-200px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(124,92,252,.15) 0%,rgba(192,132,252,.08) 40%,transparent 70%);animation:pulse 8s ease-in-out infinite}
+.hero-bg::after{content:'';position:absolute;width:600px;height:600px;bottom:-100px;right:-100px;background:radial-gradient(circle,rgba(192,132,252,.1) 0%,transparent 60%);animation:pulse 10s ease-in-out infinite reverse}
+@keyframes pulse{0%,100%{opacity:.6;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.15)}}
+
+.container{max-width:1100px;margin:0 auto;padding:0 24px}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(20px);background:rgba(5,5,7,.8);border-bottom:1px solid var(--border)}
+nav .container{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.logo span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-size:.875rem;color:var(--text2);transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:10px;font-size:.875rem;font-weight:600;transition:all .25s;border:none;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 0 24px var(--glow)}
+.btn-primary:hover{box-shadow:0 0 40px var(--glow);transform:translateY(-1px)}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--surface)}
+
+/* Hero */
+.hero{position:relative;padding:160px 0 100px;text-align:center}
+.hero h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-bottom:20px;background:linear-gradient(135deg,#fff 0%,var(--accent2) 50%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:clamp(1rem,2vw,1.25rem);color:var(--text2);max-width:560px;margin:0 auto 40px}
+.hero-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-meta{margin-top:24px;font-size:.8rem;color:var(--text2)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:16px;overflow:hidden;margin:80px 0}
+.stat{background:var(--surface);padding:32px;text-align:center}
+.stat-num{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:.85rem;color:var(--text2);margin-top:4px}
+
+/* Features */
+.section{padding:80px 0}
+.section-title{font-size:2rem;font-weight:800;letter-spacing:-.03em;text-align:center;margin-bottom:12px}
+.section-sub{text-align:center;color:var(--text2);margin-bottom:56px;max-width:500px;margin-left:auto;margin-right:auto}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:16px;overflow:hidden}
+.feature-card{background:var(--surface);padding:36px 28px;transition:background .3s}
+.feature-card:hover{background:var(--surface2)}
+.feature-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,rgba(124,92,252,.15),rgba(192,132,252,.1));display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--accent2)}
+.feature-card h3{font-size:1rem;font-weight:700;margin-bottom:8px}
+.feature-card p{font-size:.875rem;color:var(--text2);line-height:1.5}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.step{text-align:center;padding:32px 20px}
+.step-num{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;margin-bottom:16px}
+.step h3{font-size:1rem;font-weight:700;margin-bottom:8px}
+.step p{font-size:.875rem;color:var(--text2)}
+
+/* Providers */
+.providers{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:40px}
+.provider-tag{padding:6px 14px;border-radius:8px;font-size:.75rem;background:var(--surface2);border:1px solid var(--border);color:var(--text2);transition:border-color .2s}
+.provider-tag:hover{border-color:var(--accent)}
+
+/* CTA */
+.cta{text-align:center;padding:100px 0}
+.cta h2{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;margin-bottom:16px}
+.cta p{color:var(--text2);margin-bottom:32px}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:32px 0;text-align:center;font-size:.8rem;color:var(--text2)}
+footer a{color:var(--accent2)}
+footer a:hover{text-decoration:underline}
+
+/* Fade in */
+.fade-in{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.fade-in.visible{opacity:1;transform:none}
+
+/* Mobile */
+@media(max-width:768px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .features-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr;gap:0}
+  .nav-links{gap:16px}
+  .nav-links a.hide-mobile{display:none}
+  .hero{padding:120px 0 60px}
+}
+@media(max-width:480px){
+  .stats{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
-    <section class="hero">
-        <div class="logo">ðŸ¦ž</div>
-        <h1>Klaw</h1>
-        <p class="tagline">One-click AI gateway for your desktop. Connect Claude, GPT & Gemini to Telegram, Discord, WhatsApp â€” all self-hosted.</p>
-        <a href="https://github.com/kulharir7/klaw-site/releases/download/v1.0.0/Klaw-Setup-2026.2.26.exe" class="download-btn">
-            â¬‡ï¸ Download for Windows
-        </a>
-        <p class="download-info">v1.0.0 Â· 208MB Â· Windows 10/11 Â· <span>Free & Open Source</span></p>
-        
-        <div class="stats">
-            <div class="stat">
-                <div class="stat-num">33</div>
-                <div class="stat-label">LLM Providers</div>
-            </div>
-            <div class="stat">
-                <div class="stat-num">22</div>
-                <div class="stat-label">Chat Channels</div>
-            </div>
-            <div class="stat">
-                <div class="stat-num">52+</div>
-                <div class="stat-label">Skills</div>
-            </div>
-            <div class="stat">
-                <div class="stat-num">100%</div>
-                <div class="stat-label">Self-Hosted</div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="features">
-        <h2>Everything you need</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="card-icon">ðŸ¤–</div>
-                <h3>33 AI Providers</h3>
-                <p>Claude, GPT-4, Gemini, Ollama, Mistral, Llama, and 27 more. Switch models anytime.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">ðŸ’¬</div>
-                <h3>22 Chat Channels</h3>
-                <p>Telegram, Discord, WhatsApp, Slack, iMessage, Signal, Teams, IRC, and more.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">ðŸ”§</div>
-                <h3>52+ Skills</h3>
-                <p>GitHub, coding agents, weather, PDF, email, calendar, web search, and custom skills.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">ðŸ–¥ï¸</div>
-                <h3>Desktop App</h3>
-                <p>One click to install. One click to run. Setup wizard guides you through everything.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">ðŸ”’</div>
-                <h3>Self-Hosted & Private</h3>
-                <p>Runs on your machine. Your data never leaves your computer. No cloud dependency.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">âš¡</div>
-                <h3>Streaming & Fast</h3>
-                <p>Real-time streaming responses. Context-aware conversations. Smart model selection.</p>
-            </div>
-        </div>
-    </section>
-    
-    <section class="how">
-        <h2>Get started in 3 steps</h2>
-        <div class="steps">
-            <div class="step">
-                <div class="step-num">1</div>
-                <div class="step-text">
-                    <h4>Download & Install</h4>
-                    <p>Download the installer, run it. Next â†’ Next â†’ Install â†’ Done.</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-num">2</div>
-                <div class="step-text">
-                    <h4>Configure</h4>
-                    <p>Setup wizard opens automatically. Add your AI provider API key and pick a model.</p>
-                </div>
-            </div>
-            <div class="step">
-                <div class="step-num">3</div>
-                <div class="step-text">
-                    <h4>Start Chatting</h4>
-                    <p>Chat directly in the app, or connect Telegram/Discord/WhatsApp for AI anywhere.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="providers">
-        <h2>Supported AI Providers</h2>
-        <p>Use any model from any provider â€” switch freely.</p>
-        <div class="tags">
-            <span class="tag">Anthropic Claude</span>
-            <span class="tag">OpenAI GPT</span>
-            <span class="tag">Google Gemini</span>
-            <span class="tag">Ollama</span>
-            <span class="tag">Mistral</span>
-            <span class="tag">Groq</span>
-            <span class="tag">Together AI</span>
-            <span class="tag">Perplexity</span>
-            <span class="tag">DeepSeek</span>
-            <span class="tag">Cohere</span>
-            <span class="tag">AWS Bedrock</span>
-            <span class="tag">Azure OpenAI</span>
-            <span class="tag">Fireworks AI</span>
-            <span class="tag">Replicate</span>
-            <span class="tag">HuggingFace</span>
-            <span class="tag">OpenRouter</span>
-            <span class="tag">+ 17 more</span>
-        </div>
-    </section>
-    
-    <section class="cta">
-        <h2>Ready to try?</h2>
-        <p>Download Klaw and have your AI gateway running in under 2 minutes.</p>
-        <a href="https://github.com/kulharir7/klaw-site/releases/download/v1.0.0/Klaw-Setup-2026.2.26.exe" class="download-btn">
-            â¬‡ï¸ Download Klaw v1.0.0
-        </a>
-    </section>
-    
-    <footer>
-        <p>
-            Built by <a href="https://github.com/kulharir7">Ravindra Kumar</a> Â· 
-            <a href="https://github.com/kulharir7/klaw-gateway">GitHub</a> Â· 
-            Based on <a href="https://github.com/openclaw/openclaw">OpenClaw</a> Â· 
-            MIT License
-        </p>
-    </footer>
+
+<nav>
+  <div class="container">
+    <div class="logo"><span>Klaw</span></div>
+    <div class="nav-links">
+      <a href="#features" class="hide-mobile">Features</a>
+      <a href="#how-it-works" class="hide-mobile">How it works</a>
+      <a href="https://github.com/kulharir7/klaw-site" target="_blank">GitHub</a>
+      <a href="https://github.com/kulharir7/klaw-site/releases/download/v1.0.0/Klaw-Setup-2026.2.26.exe" class="btn btn-primary"><i data-lucide="download" style="width:16px;height:16px"></i> Download</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="container" style="position:relative;z-index:1">
+    <h1 class="fade-in">One-click AI Gateway<br>for your desktop</h1>
+    <p class="fade-in">Connect Claude, GPT and Gemini to Telegram, Discord, WhatsApp &mdash; all self-hosted on your machine.</p>
+    <div class="hero-buttons fade-in">
+      <a href="https://github.com/kulharir7/klaw-site/releases/download/v1.0.0/Klaw-Setup-2026.2.26.exe" class="btn btn-primary"><i data-lucide="download" style="width:18px;height:18px"></i> Download for Windows</a>
+      <a href="https://github.com/kulharir7/klaw-site" target="_blank" class="btn btn-ghost"><i data-lucide="github" style="width:18px;height:18px"></i> View Source</a>
+    </div>
+    <p class="hero-meta">v1.0.0 &middot; 208 MB &middot; Windows 10/11 &middot; Free &amp; Open Source</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="stats fade-in">
+    <div class="stat"><div class="stat-num">33</div><div class="stat-label">LLM Providers</div></div>
+    <div class="stat"><div class="stat-num">22</div><div class="stat-label">Chat Channels</div></div>
+    <div class="stat"><div class="stat-num">52+</div><div class="stat-label">Skills</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Self-Hosted</div></div>
+  </div>
+</div>
+
+<section id="features" class="section">
+  <div class="container">
+    <h2 class="section-title fade-in">Everything you need</h2>
+    <p class="section-sub fade-in">A complete AI gateway that runs on your desktop. No cloud, no subscriptions, no limits.</p>
+    <div class="features-grid fade-in">
+      <div class="feature-card">
+        <div class="feature-icon"><i data-lucide="cpu"></i></div>
+        <h3>33 AI Providers</h3>
+        <p>Claude, GPT-4, Gemini, Ollama, Mistral, and 27 more. Switch models on the fly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i data-lucide="message-circle"></i></div>
+        <h3>22 Chat Channels</h3>
+        <p>Telegram, Discord, WhatsApp, Slack, iMessage, Signal. Chat where you already are.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i data-lucide="zap"></i></div>
+        <h3>52+ Skills</h3>
+        <p>GitHub, coding, weather, PDF, email, web search. Extend with your own.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i data-lucide="monitor"></i></div>
+        <h3>Desktop App</h3>
+        <p>One click install, one click run. Setup wizard gets you going in minutes.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i data-lucide="shield"></i></div>
+        <h3>Self-Hosted &amp; Private</h3>
+        <p>Your data stays on your machine. No telemetry, no tracking, no cloud dependency.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i data-lucide="activity"></i></div>
+        <h3>Streaming &amp; Fast</h3>
+        <p>Real-time streaming responses with smart model selection and routing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="section">
+  <div class="container">
+    <h2 class="section-title fade-in">Get started in 3 steps</h2>
+    <p class="section-sub fade-in">From download to chatting in under 5 minutes.</p>
+    <div class="steps fade-in">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Download &amp; Install</h3>
+        <p>Grab the installer and run it. One click, no dependencies.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Configure</h3>
+        <p>The setup wizard walks you through adding your API key and picking a channel.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Start Chatting</h3>
+        <p>Send a message on Telegram, Discord, or WhatsApp. Klaw handles the rest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title fade-in">Supported Providers</h2>
+    <p class="section-sub fade-in">Connect to any major AI provider with a single config change.</p>
+    <div class="providers fade-in">
+      <span class="provider-tag">Anthropic Claude</span>
+      <span class="provider-tag">OpenAI GPT</span>
+      <span class="provider-tag">Google Gemini</span>
+      <span class="provider-tag">Ollama</span>
+      <span class="provider-tag">Mistral</span>
+      <span class="provider-tag">Groq</span>
+      <span class="provider-tag">Together AI</span>
+      <span class="provider-tag">Perplexity</span>
+      <span class="provider-tag">DeepSeek</span>
+      <span class="provider-tag">Cohere</span>
+      <span class="provider-tag">AWS Bedrock</span>
+      <span class="provider-tag">Azure OpenAI</span>
+      <span class="provider-tag">Fireworks AI</span>
+      <span class="provider-tag">Replicate</span>
+      <span class="provider-tag">HuggingFace</span>
+      <span class="provider-tag">OpenRouter</span>
+      <span class="provider-tag">+ 17 more</span>
+    </div>
+  </div>
+</section>
+
+<section class="cta fade-in">
+  <div class="container">
+    <h2>Ready to run your own AI gateway?</h2>
+    <p>Free, open source, and yours to keep.</p>
+    <a href="https://github.com/kulharir7/klaw-site/releases/download/v1.0.0/Klaw-Setup-2026.2.26.exe" class="btn btn-primary" style="font-size:1rem;padding:14px 32px"><i data-lucide="download" style="width:20px;height:20px"></i> Download Klaw</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    Built by <a href="https://github.com/kulharir7" target="_blank">Ravindra Kumar</a> &middot; <a href="https://github.com/kulharir7/klaw-site" target="_blank">GitHub</a> &middot; MIT License
+  </div>
+</footer>
+
+<script>
+lucide.createIcons();
+const obs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+</script>
 </body>
 </html>
-
